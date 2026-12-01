@@ -3,7 +3,7 @@ image:
   repository: itzg/minecraft-server
   tag: "java25"
   # The digest is what actually runs; refresh it to take a newer build (docs/images.md).
-  digest: "sha256:f4375fbbc3e5f797c394856739ea664442d2b5c647470d2c9c7735a96406f8d3"
+  digest: "sha256:d924139adbd5c112308600274584465e6f5f82e33c0f7029523047bb4ac7e0f4"
   pullPolicy: IfNotPresent
 
 # Each key maps to one of the image's env vars:
