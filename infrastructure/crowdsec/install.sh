@@ -17,6 +17,32 @@ helm repo update crowdsec >/dev/null
 helm upgrade --install crowdsec crowdsec/crowdsec --version "$CHART_VERSION" \
   -n crowdsec -f infrastructure/crowdsec/values.yaml --wait --timeout 10m
 
+# The chart's agent registers unconditionally under its pod name, so a reboot that clears
+# its credentials volume leaves that name taken on the LAPI and the agent never starts again.
+kubectl -n crowdsec patch daemonset crowdsec-agent --type=strategic -p "$(cat <<'PATCH'
+spec:
+  template:
+    spec:
+      initContainers:
+        - name: wait-for-lapi-and-register
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              until nc "$LAPI_HOST" "$LAPI_PORT" -z; do echo waiting for lapi to start; sleep 5; done
+              ln -sfn /staging/etc/crowdsec /etc/crowdsec
+              if [ ! -s /tmp_config/local_api_credentials.yaml ]; then
+                cscli lapi register --machine "$USERNAME-$(cut -c1-8 /proc/sys/kernel/random/boot_id)" \
+                  -u "$LAPI_URL" --token "$REGISTRATION_TOKEN"
+                cp /etc/crowdsec/local_api_credentials.yaml /tmp_config/local_api_credentials.yaml
+              fi
+PATCH
+)"
+
+# One machine per boot stays registered; the ones whose agent is gone only clutter the list.
+kubectl -n crowdsec exec deploy/crowdsec-lapi -- cscli machines prune --duration 24h --force
+
 kubectl apply -f infrastructure/crowdsec/bouncer-middleware.yaml
 
 # Beside the website's own dashboards, in Grafana's Website folder.

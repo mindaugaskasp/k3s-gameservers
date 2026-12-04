@@ -17,6 +17,9 @@ every route fails while `crowdsec-bouncer@kubernetescrd` is missing.
 - **Fails open:** if the LAPI is down, requests pass unchecked.
 - **Plugin download:** Traefik fetches the plugin from plugins.traefik.io on every start.
 - **LAN:** private ranges are never banned (`crowdsecurity/whitelists`).
+- **Agent registration:** the install script rewrites the chart's init container to register
+  only when the agent holds no credentials, under a name carrying the host's boot id. The
+  chart's own command re-registers a taken name after a reboot and the agent never starts.
 
 ## Commands
 
