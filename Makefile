@@ -28,7 +28,7 @@ $(foreach argument,$(wordlist 2,3,$(MAKECMDGOALS)),$(eval $(argument):;@:))
 endif
 
 .PHONY: help copy-to-vm copy-to-host check-vm-host grafana-password \
-	setup check-site-env k3s crowdsec firewall registry monitoring maintenance dashboards n8n n8n-workflows ban-ip unban-ip \
+	setup check-site-env k3s crowdsec firewall registry registry-prune monitoring maintenance dashboards n8n n8n-workflows ban-ip unban-ip \
 	offsite-backup restore-drill setup-offsite-backup
 
 check-vm-host:
@@ -87,6 +87,12 @@ firewall: check-site-env
 ## Install the in-cluster image registry (on the VM)
 registry:
 	./infrastructure/registry/install.sh
+
+## Keep only the newest image tags per repository and free the blobs they held (on the VM)
+##   KEEP=N              how many tags to keep per repository, 10 by default
+##   DRY_RUN=1           list the tags that would go, change nothing
+registry-prune:
+	./infrastructure/registry/prune-old-images.sh
 
 ## Install or update Prometheus, Loki, Alloy and Grafana (on the VM)
 ##   Needs infrastructure/site.env, with ALERTS_DISCORD_WEBHOOK_URL set.

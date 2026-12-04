@@ -13,6 +13,10 @@ Where the pins live:
 - **Built here:** the status-metrics and Terraria images are tagged by commit and
   pushed to the in-cluster registry, so they need no digest; their base images are pinned.
 
+Every push adds a tag to the in-cluster registry and nothing removes one, so
+`make registry-prune` keeps the newest 10 per repository, plus whatever a pod runs,
+and frees the blobs the rest held (`DRY_RUN=1` lists them first).
+
 Several game images carry `tag: latest` on purpose: upstream publishes no versions.
 Four of them (V Rising, Dragonwilds, Palworld, Satisfactory) update the game itself
 with steamcmd on every start, so the digest pins the wrapper, not the game build.
