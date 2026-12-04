@@ -20,6 +20,9 @@ sudo install -D -m 644 "$HERE/registries.yaml" /etc/rancher/k3s/registries.yaml
 mkdir -p "$HOME/.config/containers/registries.conf.d"
 printf '[[registry]]\nlocation = "localhost:30500"\ninsecure = true\n' > "$HOME/.config/containers/registries.conf.d/localhost-30500.conf"
 
+sudo install -D -m 644 "$HERE/inotify-limits.conf" /etc/sysctl.d/90-inotify-limits.conf
+sudo sysctl -q --system
+
 # Traefik must see real client IPs for the lan-only middleware.
 sudo install -D -m 644 "$HERE/traefik-config.yaml" /var/lib/rancher/k3s/server/manifests/traefik-config.yaml
 

@@ -24,6 +24,9 @@ Host values for all of them live in the gitignored `infrastructure/site.env` (se
 `node-name` (default: short hostname), `write-kubeconfig-mode: "600"` and `service-node-port-range=2456-32767`.
 Re-running the installer rewrites flags, not this file. `kubectl` uses `~/.kube/config`.
 
+`/etc/sysctl.d/90-inotify-limits.conf` raises the kernel's inotify instances: pods that watch
+files share the default 128, and the pod that asks once they are gone exits on startup.
+
 **Don't rename the node.** `local-path` PVs pin the node name, and that
 field is immutable ([k3s storage](https://docs.k3s.io/storage)).
 
