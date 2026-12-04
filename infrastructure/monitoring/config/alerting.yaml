@@ -94,6 +94,52 @@ groups:
           logs_datasource: loki
           logs_query: '{namespace="{{ .Labels.namespace }}", pod="{{ .Labels.pod }}", container="{{ .Labels.container }}"}'
 
+      - uid: pod-not-ready
+        title: Pod not ready
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: ffyierrb4yl8gd
+            model: { expr: 'max by (namespace, pod) ((kube_pod_status_ready{condition="true"} == 0) unless on (namespace, pod) (kube_pod_status_phase{phase=~"Succeeded|Failed"} == 1))', instant: true, refId: A }
+          - refId: B
+            datasourceUid: __expr__
+            model: { type: reduce, expression: A, reducer: last, refId: B }
+          - refId: C
+            datasourceUid: __expr__
+            model: { type: threshold, expression: B, refId: C, conditions: [{ evaluator: { type: lt, params: [1] } }] }
+        for: 15m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: '{{ .Labels.namespace }}/{{ .Labels.pod }} has not been ready for 15 minutes'
+          description: Nothing in it is serving, and an init container failing over and over raises no restart count.
+          logs_datasource: loki
+          logs_query: '{namespace="{{ .Labels.namespace }}", pod="{{ .Labels.pod }}"}'
+
+      - uid: metrics-target-down
+        title: Metrics target down
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: ffyierrb4yl8gd
+            model: { expr: 'min by (job, instance) (up)', instant: true, refId: A }
+          - refId: B
+            datasourceUid: __expr__
+            model: { type: reduce, expression: A, reducer: last, refId: B }
+          - refId: C
+            datasourceUid: __expr__
+            model: { type: threshold, expression: B, refId: C, conditions: [{ evaluator: { type: lt, params: [1] } }] }
+        for: 15m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: 'Prometheus cannot scrape {{ .Labels.job }} at {{ .Labels.instance }}'
+          description: That exporter's metrics, and every alert reading them, stay blind until it answers again.
+          logs_datasource: ffyierrb4yl8gd
+          logs_query: 'up{job="{{ .Labels.job }}"}'
+
       - uid: game-server-not-answering
         title: Game server not answering
         condition: C
