@@ -1,6 +1,6 @@
 # One image per game: this folder, the part every game shares, plus the game's own
 # games/<game>/status-metrics, passed in as the "game" build context (game-server/make/metrics-image.mk).
-FROM docker.io/library/node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
+FROM docker.io/library/node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
 ARG GAME_DIR
 WORKDIR /app
 # The sqlite3 CLI, for `make read-player-db`.
