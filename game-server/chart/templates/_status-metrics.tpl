@@ -72,7 +72,7 @@ spec:
 on the volume (the sidecar's database, a backup folder) to that user. Called with a list of paths. */ -}}
 {{- define "game-server.volumeFoldersInitContainer" -}}
 - name: volume-folders
-  image: docker.io/library/alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+  image: docker.io/library/alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
   command: ["sh", "-c", {{ printf "for folder in %s; do mkdir -p /volume/$folder && chown 1000:1000 /volume/$folder; done" (join " " .) | quote }}]
   volumeMounts:
     - name: data
