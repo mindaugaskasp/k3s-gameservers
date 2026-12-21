@@ -56,7 +56,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: cleanup
-              image: docker.io/alpine/kubectl:1.37.4@sha256:89a47ab1cefd3abd94621f2a3418844e86b7b5f4e065599802d05ec635c31181 # match the k3s minor version
+              image: docker.io/alpine/kubectl:1.38.0@sha256:5bad7119ec4e919c67fd95135054a04ec50df0139e7de7c7c1e26afb27a3aa9f # match the k3s minor version
               command: ["/bin/sh", "-c"]
               args:
                 - |
