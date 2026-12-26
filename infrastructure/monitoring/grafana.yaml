@@ -85,7 +85,7 @@ spec:
       # there before it opens. METHOD=LIST writes them and exits.
       initContainers:
         - name: datasources-init
-          image: docker.io/kiwigrid/k8s-sidecar:2.18.1@sha256:5ad9e6ff618ac86426de929a17837bdd049375601a74566b3fd22f1f9a6214da
+          image: docker.io/kiwigrid/k8s-sidecar:2.19.0@sha256:5d45a588f541d2bd6c1009c790f3e8c26d50c50a97c34ac4aac22cb66cce8d73
           env:
             - name: METHOD
               value: LIST
@@ -168,7 +168,7 @@ spec:
               mountPath: /var/lib/grafana
         # https://github.com/kiwigrid/k8s-sidecar ; the grafana_folder annotation picks the folder.
         - name: dashboards
-          image: docker.io/kiwigrid/k8s-sidecar:2.18.1@sha256:5ad9e6ff618ac86426de929a17837bdd049375601a74566b3fd22f1f9a6214da
+          image: docker.io/kiwigrid/k8s-sidecar:2.19.0@sha256:5d45a588f541d2bd6c1009c790f3e8c26d50c50a97c34ac4aac22cb66cce8d73
           env:
             - name: LABEL
               value: grafana_dashboard
@@ -199,7 +199,7 @@ spec:
         # a Grafana restart. This one rewrites the file and POSTs to the
         # provisioning reload API, which is why it needs the admin password.
         - name: datasources
-          image: docker.io/kiwigrid/k8s-sidecar:2.18.1@sha256:5ad9e6ff618ac86426de929a17837bdd049375601a74566b3fd22f1f9a6214da
+          image: docker.io/kiwigrid/k8s-sidecar:2.19.0@sha256:5d45a588f541d2bd6c1009c790f3e8c26d50c50a97c34ac4aac22cb66cce8d73
           env:
             - name: LABEL
               value: grafana_datasource
